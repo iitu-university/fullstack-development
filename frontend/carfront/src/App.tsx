@@ -17,9 +17,9 @@ function App() {
           <Typography variant="h6" component="h1">Car Shop</Typography>
         </Toolbar>
       </AppBar>
-      {/* <QueryClientProvider client={queryClient}>
+      <QueryClientProvider client={queryClient}>
         <Carlist />
-      </QueryClientProvider> */}
+      </QueryClientProvider>
     </Container>
   )
 }

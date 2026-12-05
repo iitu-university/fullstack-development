@@ -16,7 +16,7 @@ export type CarResponse = Car & {
   }
 }
 
-const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+const apiUrl = import.meta.env.VITE_API_URL
 const carsUrl = `${apiUrl.replace(/\/+$/, '')}/api/cars`
 
 export async function getCars(): Promise<CarResponse[]> {
