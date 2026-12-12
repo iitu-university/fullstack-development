@@ -1,13 +1,11 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
-import Alert from '@mui/material/Alert'
+import type { ChangeEvent, FormEvent } from 'react'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
-import TextField from '@mui/material/TextField'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import CarDialogContent from './CarDialogContent'
 import { addCar, updateCar } from '../api/carapi'
 import type { Car, CarResponse } from '../api/carapi'
 
@@ -15,15 +13,6 @@ type CarDialogProps = {
   car?: CarResponse
   onClose: () => void
 }
-
-const fields = [
-  { name: 'brand', label: 'Brand' },
-  { name: 'model', label: 'Model' },
-  { name: 'color', label: 'Color' },
-  { name: 'registrationNumber', label: 'Registration number' },
-  { name: 'modelYear', label: 'Year', type: 'number' },
-  { name: 'price', label: 'Price', type: 'number' },
-] as const
 
 function CarDialog({ car, onClose }: CarDialogProps) {
   const [values, setValues] = useState({
@@ -43,6 +32,11 @@ function CarDialog({ car, onClose }: CarDialogProps) {
     },
   })
 
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target
+    setValues({ ...values, [name]: value })
+  }
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     mutate({
@@ -61,27 +55,13 @@ function CarDialog({ car, onClose }: CarDialogProps) {
       maxWidth="xs"
     >
       <form onSubmit={handleSubmit}>
-        <DialogTitle id="car-dialog-title">{car ? 'Edit car' : 'Create car'}</DialogTitle>
-        <DialogContent>
-          {isError && <Alert severity="error">Error when saving the car.</Alert>}
-          {fields.map((field) => {
-            const type = 'type' in field ? field.type : 'text'
-            return (
-              <TextField
-                key={field.name}
-                label={field.label}
-                type={type}
-                value={values[field.name]}
-                onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}
-                inputProps={type === 'number' ? { min: 0, max: 2147483647 } : undefined}
-                margin="dense"
-                fullWidth
-                required
-                disabled={isLoading}
-              />
-            )
-          })}
-        </DialogContent>
+        <DialogTitle id="car-dialog-title">{car ? 'Edit car' : 'New car'}</DialogTitle>
+        <CarDialogContent
+          car={values}
+          handleChange={handleChange}
+          disabled={isLoading}
+          isError={isError}
+        />
         <DialogActions>
           <Button onClick={onClose} disabled={isLoading}>Cancel</Button>
           <Button type="submit" disabled={isLoading}>Save</Button>
